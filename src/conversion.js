@@ -2,6 +2,9 @@ const units = [];
 
 const syntax = text => String(text).normalize('NFKC').replace(/[−–—]/g, '-').replace(/[µμ]/g, 'u').replace(/·/g, ' ').replace(/\s+/g, ' ').trim();
 const words = text => syntax(text).toLowerCase();
+// Names and listed aliases also match with a trailing "s". Symbols do not, so
+// "ms" stays milliseconds rather than meters. A symbol people do pluralize is
+// listed as its own alias: ['lb','pound',…,['lb']] is what accepts "lbs".
 const names = (name, extra = []) => [...new Set([name, ...extra].flatMap(value => [value, `${value}s`]).map(words))];
 
 function unitDefinition(category, symbol, name, properties, extra = []) {
@@ -24,18 +27,18 @@ function add(category, entries) {
 
 // Every linear factor is expressed in the first unit (or the SI unit) of its category.
 add('length', [
-  ['qm','quectometer',1e-30],['rm','rontometer',1e-27],['ym','yoctometer',1e-24],['zm','zeptometer',1e-21],['am','attometer',1e-18],['fm','femtometer',1e-15],['pm','picometer',1e-12],['nm','nanometer',1e-9],['µm','micrometer',1e-6,['micron']],['mm','millimeter',1e-3],['cm','centimeter',1e-2],['dm','decimeter',.1],['m','meter',1,['metre']],['dam','decameter',10],['hm','hectometer',100],['km','kilometer',1e3,['kilometre','kms','k']],['Mm','megameter',1e6],['Gm','gigameter',1e9],['Å','angstrom',1e-10],['mil','thou',.0000254],['in','inch',.0254,['inches']],['ft','foot',.3048,['feet']],['yd','yard',.9144],['rd','rod',5.0292,['pole','perch','perches']],['ch','chain',20.1168],['fur','furlong',201.168],['mi','mile',1609.344],['ftm','fathom',1.8288],['cable','cable length',185.2],['nmi','nautical mile',1852],['au','astronomical unit',149597870700],['ly','light-year',9.4607304725808e15],['pc','parsec',3.085677581491367e16]
+  ['qm','quectometer',1e-30],['rm','rontometer',1e-27],['ym','yoctometer',1e-24],['zm','zeptometer',1e-21],['am','attometer',1e-18],['fm','femtometer',1e-15],['pm','picometer',1e-12],['nm','nanometer',1e-9],['µm','micrometer',1e-6,['micron']],['mm','millimeter',1e-3,['mm']],['cm','centimeter',1e-2,['cm']],['dm','decimeter',.1],['m','meter',1,['metre']],['dam','decameter',10],['hm','hectometer',100],['km','kilometer',1e3,['kilometre','kms','k']],['Mm','megameter',1e6],['Gm','gigameter',1e9],['Å','angstrom',1e-10],['mil','thou',.0000254],['in','inch',.0254,['inches']],['ft','foot',.3048,['feet']],['yd','yard',.9144,['yd']],['rd','rod',5.0292,['pole','perch','perches']],['ch','chain',20.1168],['fur','furlong',201.168],['mi','mile',1609.344],['ftm','fathom',1.8288],['cable','cable length',185.2],['nmi','nautical mile',1852],['au','astronomical unit',149597870700],['ly','light-year',9.4607304725808e15],['pc','parsec',3.085677581491367e16]
 ]);
 // Body-based and historical units use their customary English definitions so
 // they stay exact in inches. Useful without a tape measure.
 add('length', [['digit','digit',.01905],['finger','finger',.022225,['fingerbreadth']],['barleycorn','barleycorn',.0254/3],['palm','palm',.0762],['hh','hand',.1016,['hands high']],['span','span',.2286],['cubit','cubit',.4572],['step','step',.762],['lk','link',.201168,["gunter's link",'surveyor link']],['ell','ell',1.143,['english ell']],['smoot','smoot',1.7018],['lea','league',4828.032,['statute league']]]);
 add('length', [['ft + in', 'feet and inches', .3048, ['foot and inches', 'feet inches']]]);
 Object.assign(units.at(-1), { format: 'feet-inches', formatIncludesUnit: true });
-add('area', [['mm²','square millimeter',1e-6,['mm2']],['cm²','square centimeter',1e-4,['cm2']],['dm²','square decimeter',.01,['dm2']],['m²','square meter',1,['m2','sq m']],['a','are',100],['ha','hectare',1e4],['km²','square kilometer',1e6,['km2']],['in²','square inch',.00064516,['in2']],['ft²','square foot',.09290304,['ft2','sq ft','square feet']],['yd²','square yard',.83612736,['yd2']],['acre','acre',4046.8564224],['mi²','square mile',2589988.110336,['mi2']],['nmi²','square nautical mile',3429904,['nmi2']],['b','barn',1e-28]]);
+add('area', [['mm²','square millimeter',1e-6,['mm2']],['cm²','square centimeter',1e-4,['cm2']],['dm²','square decimeter',.01,['dm2']],['m²','square meter',1,['m2','sq m']],['a','are',100],['ha','hectare',1e4],['km²','square kilometer',1e6,['km2']],['in²','square inch',.00064516,['in2']],['ft²','square foot',.09290304,['ft2','sq ft','square feet']],['yd²','square yard',.83612736,['yd2','sq yd']],['acre','acre',4046.8564224],['mi²','square mile',2589988.110336,['mi2']],['nmi²','square nautical mile',3429904,['nmi2']],['b','barn',1e-28]]);
 add('area', [['rd²','square rod',25.29285264,['rd2','sq rod','square perch','square pole','perch','perches']],['rood','rood',1011.7141056],['section','section',2589988.110336,['survey section']],['township','township',93239571.972096,['survey township']]]);
-add('volume', [['µL','microliter',1e-6],['mL','milliliter',.001],['cL','centiliter',.01],['dL','deciliter',.1],['L','liter',1,['litre']],['m³','cubic meter',1000,['m3']],['cm³','cubic centimeter',.001,['cm3','cc']],['mm³','cubic millimeter',1e-6,['mm3']],['in³','cubic inch',.016387064,['in3']],['ft³','cubic foot',28.316846592,['ft3']],['yd³','cubic yard',764.554857984,['yd3']],['tsp (US)','US teaspoon',.00492892159375,['tsp','teaspoon']],['tbsp (US)','US tablespoon',.01478676478125,['tbsp','tablespoon']],['fl oz (US)','US fluid ounce',.0295735295625,['fl oz','fluid ounce']],['cup (US)','US cup',.2365882365,['cup']],['pt (US)','US liquid pint',.473176473,['pint']],['qt (US)','US liquid quart',.946352946,['quart','qt']],['gal (US)','US liquid gallon',3.785411784,['gallon','gal']],['fl oz (Imp)','Imperial fluid ounce',.0284130625],['gill (Imp)','Imperial gill',.1420653125],['pt (Imp)','Imperial pint',.56826125],['qt (Imp)','Imperial quart',1.1365225],['gal (Imp)','Imperial gallon',4.54609],['tsp (metric)','metric teaspoon',.005],['tbsp (metric)','metric tablespoon',.015],['cup (metric)','metric cup',.25],['tbsp (AU)','Australian tablespoon',.02],['dry pt (US)','US dry pint',.5506104713575,['dry pint','dry pt']],['dry qt (US)','US dry quart',1.101220942715,['dry quart','dry qt']],['dry gal (US)','US dry gallon',4.40488377086,['dry gallon','dry gal']],['pk','US peck',8.80976754172,['peck']],['bu','US bushel',35.23907016688,['bushel']],['bbl (oil)','oil barrel',158.987294928]]);
+add('volume', [['µL','microliter',1e-6],['mL','milliliter',.001],['cL','centiliter',.01],['dL','deciliter',.1],['L','liter',1,['litre']],['m³','cubic meter',1000,['m3']],['cm³','cubic centimeter',.001,['cm3','cc']],['mm³','cubic millimeter',1e-6,['mm3']],['in³','cubic inch',.016387064,['in3']],['ft³','cubic foot',28.316846592,['ft3']],['yd³','cubic yard',764.554857984,['yd3','cu yd']],['tsp (US)','US teaspoon',.00492892159375,['tsp','teaspoon']],['tbsp (US)','US tablespoon',.01478676478125,['tbsp','tablespoon']],['fl oz (US)','US fluid ounce',.0295735295625,['fl oz','fluid ounce']],['cup (US)','US cup',.2365882365,['cup']],['pt (US)','US liquid pint',.473176473,['pint']],['qt (US)','US liquid quart',.946352946,['quart','qt']],['gal (US)','US liquid gallon',3.785411784,['gallon','gal']],['fl oz (Imp)','Imperial fluid ounce',.0284130625],['gill (Imp)','Imperial gill',.1420653125],['pt (Imp)','Imperial pint',.56826125],['qt (Imp)','Imperial quart',1.1365225],['gal (Imp)','Imperial gallon',4.54609],['tsp (metric)','metric teaspoon',.005],['tbsp (metric)','metric tablespoon',.015],['cup (metric)','metric cup',.25],['tbsp (AU)','Australian tablespoon',.02],['dry pt (US)','US dry pint',.5506104713575,['dry pint','dry pt']],['dry qt (US)','US dry quart',1.101220942715,['dry quart','dry qt']],['dry gal (US)','US dry gallon',4.40488377086,['dry gallon','dry gal']],['pk','US peck',8.80976754172,['peck']],['bu','US bushel',35.23907016688,['bushel']],['bbl (oil)','oil barrel',158.987294928]]);
 add('volume', [['gtt','drop',.00005,['drops']],['shot (US)','US shot',.04436029434375,['shot','jigger']],['firkin','firkin',40.91481,['beer firkin']],['hogshead (US)','US hogshead',238.480942392,['hogshead']],['cord','cord',3624.556363776,['cord of wood','firewood cord']]]);
-add('mass', [['µg','microgram',1e-6],['mg','milligram',.001],['cg','centigram',.01],['g','gram',1],['dag','decagram',10],['hg','hectogram',100],['kg','kilogram',1000,['kilo']],['t','tonne',1e6,['metric ton']],['ct','carat',.2],['gr','grain',.06479891],['dr','avoirdupois dram',1.7718451953125],['oz','avoirdupois ounce',28.349523125,['ounce']],['lb','pound',453.59237],['st','stone',6350.29318],['cwt (US)','US hundredweight',45359.237],['cwt (Imp)','Imperial hundredweight',50802.34544],['ton (US)','short ton',907184.74,['ton']],['ton (Imp)','long ton',1016046.9088],['oz t','troy ounce',31.1034768],['lb t','troy pound',373.2417216],['dwt','pennyweight',1.55517384],['scruple','scruple',1.2959782,['apothecary scruple']],['slug','slug',14593.90294]]);
+add('mass', [['µg','microgram',1e-6],['mg','milligram',.001],['cg','centigram',.01],['g','gram',1],['dag','decagram',10],['hg','hectogram',100],['kg','kilogram',1000,['kilo','kg']],['t','tonne',1e6,['metric ton']],['ct','carat',.2],['gr','grain',.06479891],['dr','avoirdupois dram',1.7718451953125],['oz','avoirdupois ounce',28.349523125,['ounce','oz']],['lb','pound',453.59237,['lb']],['st','stone',6350.29318],['cwt (US)','US hundredweight',45359.237],['cwt (Imp)','Imperial hundredweight',50802.34544],['ton (US)','short ton',907184.74,['ton']],['ton (Imp)','long ton',1016046.9088],['oz t','troy ounce',31.1034768],['lb t','troy pound',373.2417216],['dwt','pennyweight',1.55517384],['scruple','scruple',1.2959782,['apothecary scruple']],['slug','slug',14593.90294]]);
 
 // Celsius is the numerical reference for absolute temperatures. Keeping the
 // common offsets small avoids exposing floating-point cancellation at 15 digits.
@@ -54,7 +57,7 @@ for (const unit of units.filter(unit => unit.category === 'speed')) unit.convers
 // Pace factors are seconds per meter. This is linear because every unit is time per a fixed distance.
 add('pace', [['min/mi','minute per mile',60/1609.344,['/mi']],['min/km','minute per kilometer',.06,['/km']],['sec/400 m','second per 400 meters',1/400,['s/400m','sec/400m','/400m']],['min/100 m','minute per 100 meters',.6,['min/100m']],['min/100 yd','minute per 100 yards',60/91.44,['min/100yd']],['min/500 m','minute per 500 meters',.12,['min/500m']],['s/m','second per meter',1],['sec/100 m','second per 100 meters',.01,['s/100m','sec/100m']],['sec/100 yd','second per 100 yards',1/91.44,['s/100yd','sec/100yd']],['sec/50 m','second per 50 meters',.02,['s/50m','sec/50m']],['sec/50 yd','second per 50 yards',1/45.72,['s/50yd','sec/50yd']]]);
 for (const unit of units.filter(unit => unit.category === 'pace')) unit.conversionGroup = 'pace-speed';
-add('time', [['ns','nanosecond',1e-9],['µs','microsecond',1e-6],['ms','millisecond',.001],['s','second',1],['min','minute',60],['h','hour',3600,['hr']],['d','day',86400],['wk','week',604800],['fortnight','fortnight',1209600],['mo','month (365/12 days)',2628000,['month','average month','mean month']],['yr365','common year',31536000,['year']],['yr366','leap year',31622400],['a','Julian year',31557600],['decade','decade (3,650 days)',315360000,['decades']],['century','century (36,500 days)',3153600000,['centuries']],['millennium','millennium (365,000 days)',31536000000,['millennia']]]);
+add('time', [['ns','nanosecond',1e-9],['µs','microsecond',1e-6],['ms','millisecond',.001],['s','second',1,['sec']],['min','minute',60,['min']],['h','hour',3600,['hr']],['d','day',86400],['wk','week',604800,['wk']],['fortnight','fortnight',1209600],['mo','month (365/12 days)',2628000,['month','average month','mean month','mo']],['yr365','common year',31536000,['year','yr']],['yr366','leap year',31622400],['a','Julian year',31557600],['decade','decade (3,650 days)',315360000,['decades']],['century','century (36,500 days)',3153600000,['centuries']],['millennium','millennium (365,000 days)',31536000000,['millennia']]]);
 add('angle', [['rad','radian',1],['mrad','milliradian',.001],['µrad','microradian',1e-6],['°','degree',Math.PI/180,['deg']],['′','arcminute',Math.PI/10800],['″','arcsecond',Math.PI/648000],['gon','gradian',Math.PI/200],['rev','revolution',Math.PI*2,['turn']]]);
 add('frequency', [['µHz','microhertz',1e-6],['mHz','millihertz',.001],['Hz','hertz',1],['kHz','kilohertz',1e3],['MHz','megahertz',1e6],['GHz','gigahertz',1e9],['THz','terahertz',1e12],['rpm','revolution per minute',1/60],['rps','revolution per second',1],['cpm','cycle per minute',1/60]]);
 add('acceleration', [['m/s²','meter per second squared',1,['m/s2']],['cm/s²','centimeter per second squared',.01,['cm/s2']],['ft/s²','foot per second squared',.3048,['ft/s2']],['Gal','galileo',.01],['g₀','standard gravity',9.80665,['g0']]]);
@@ -129,16 +132,17 @@ Object.assign(dbm,{toBase:v=>v,fromBase:v=>v}); Object.assign(dbw,{toBase:v=>v+3
 // month is 365/12 days, a bare year is the 365-day common year, and a decade is
 // 3,650 days, matching Google. The pair resolver picks whichever category can
 // satisfy the query and prefers calendar on ties, and the ratios agree in both.
-add('calendar duration', [['month','calendar month',1/12,['months']],['quarter','calendar quarter',1/4,['quarters']],['year','calendar year',1,['years']],['decade','decade',10],['century','century',100,['centuries']],['millennium','millennium',1000,['millennia']]]);
+add('calendar duration', [['month','calendar month',1/12,['months','mo']],['quarter','calendar quarter',1/4,['quarters']],['year','calendar year',1,['years','yr']],['decade','decade',10],['century','century',100,['centuries']],['millennium','millennium',1000,['millennia']]]);
 
 // Pay rates follow the convention Google and most salary calculators use: a
 // 40-hour week and 52 weeks, so 2,080 hours a year, 8 hours a day, biweekly
 // as every two weeks (26 paychecks), and semimonthly as twice a month (24).
 // Factors are the per-hour share of each period. A bare "60k" with no period
 // is read as a yearly salary, the way people say it.
-// Bare "hour", "year", and "month" also match here, but the time and calendar
+// Bare "hour", "yr", and "month" also match here, but the time and calendar
 // categories sit earlier in the popularity order and win ties, so "1 year in
 // hours" stays a time question while "25 an hour in a year" is a pay question.
+// An amount written as money ("$25 hr in yr", "50k yr in hr") is a pay question.
 add('pay rate', [
   ['hourly','per hour',1,['an hour','per hr','/hr','/h','/hour','hr','hour','ph','p/h','wage']],
   ['daily','per day',1/8,['a day','/day','/d','day','day rate']],
@@ -146,7 +150,7 @@ add('pay rate', [
   ['biweekly','every two weeks',1/80,['bi-weekly','bi weekly','every 2 weeks','every other week','fortnightly','per fortnight','a fortnight','/fortnight','paycheck','per paycheck','a paycheck','paycheque','per pay period']],
   ['semimonthly','twice a month',24/2080,['semi-monthly','semi monthly','twice monthly']],
   ['monthly','per month',12/2080,['a month','/mo','/month','mo','month']],
-  ['yearly','per year',1/2080,['a year','/yr','/year','yr','year','annual','annually','per annum','pa','p/a','salary','a salary','income']],
+  ['yearly','per year',1/2080,['a year','a yr','per yr','/yr','/year','yr','year','annual','annually','per annum','pa','p/a','salary','a salary','income']],
 ]);
 
 add('temperature difference', [['K Δ','kelvin difference',1,['delta k']],['°C Δ','Celsius difference',1,['delta c']],['°F Δ','Fahrenheit difference',5/9,['delta f']],['°R Δ','Rankine difference',5/9,['delta r']]]);
@@ -286,12 +290,14 @@ function unitCandidates(text, region) {
   return [...candidates].map(([unit, rank]) => ({ unit, rank }));
 }
 
-function resolveTextPair(fromText, toText, fromOverride, toOverride, region) {
+function resolveTextPair(fromText, toText, fromOverride, toOverride, region, money) {
   const fromMatches = fromOverride ? [{ unit: fromOverride, rank: 0 }] : unitCandidates(fromText, region);
   const toMatches = toOverride ? [{ unit: toOverride, rank: 0 }] : unitCandidates(toText, region);
-  const candidates = fromMatches.flatMap(from => toMatches
+  const compatible = fromMatches.flatMap(from => toMatches
     .filter(to => pairIsCompatible(from.unit, to.unit))
     .map(to => ({ from: from.unit, to: to.unit, score: from.rank + to.rank })));
+  const pay = money ? compatible.filter(candidate => candidate.from.category === 'pay rate') : [];
+  const candidates = pay.length ? pay : compatible;
   if (!candidates.length) return null;
   const categoryRank = category => {
     const rank = popularCategoryOrder.indexOf(category);
@@ -422,7 +428,7 @@ export function parseQuery(input, region = 'us') {
         const paceLike = /^(?:(?:s|sec|second|min|minute|h|hr|hour)\s*)?\//i.test(unit);
         if (unit && numeric.test(value) && (paceLike || unitCandidates(unit).length)) return [value, unit];
         const thousands = unit && value.match(thousandsPattern);
-        if (thousands && isPayRate(unit)) return [String(amountFromToken(thousands[1]) * 1000), unit];
+        if (thousands && isPayRate(unit)) return [String(amountFromToken(thousands[1]) * 1000), unit, true];
       }
       return null;
     };
@@ -435,7 +441,7 @@ export function parseQuery(input, region = 'us') {
       const destination = normalized.slice(separator.index + separator[0].length).replace(/\?\s*$/, '').trim();
       const source = (isPayRate(destination) && bareSalary(head)) || splitValueUnit(head);
       if (source && destination) {
-        match = [normalized, source[0], source[1], destination];
+        match = [normalized, source[0], source[1], destination, source[2]];
         break;
       }
       searchIndex = separator.index + 1;
@@ -447,7 +453,7 @@ export function parseQuery(input, region = 'us') {
       const destination = normalized.slice(index + 1);
       if (!isPayRate(destination)) continue;
       const source = bareSalary(normalized.slice(0, index)) || splitValueUnit(normalized.slice(0, index));
-      if (source && isPayRate(source[1])) match = [normalized, source[0], source[1], destination];
+      if (source && isPayRate(source[1])) match = [normalized, source[0], source[1], destination, source[2]];
     }
   }
   if (!match) return null;
@@ -470,7 +476,7 @@ export function parseQuery(input, region = 'us') {
   };
   const fromPace = paceUnit(match[2], clockInput);
   const toPace = paceUnit(match[3]);
-  const pair = resolveTextPair(match[2], match[3], fromPace, toPace, region);
+  const pair = resolveTextPair(match[2], match[3], fromPace, toPace, region, currency !== undefined || match[4]);
   if (!pair || pair.from.outputOnly) return null;
   const { from, to } = pair;
   if (clockInput && from.category !== 'pace') return null;

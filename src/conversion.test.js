@@ -147,6 +147,41 @@ describe('conversion engine', () => {
     ['1 peck in L', 8.80976754172], ['1 peck in dry gal', 2], ['1 bushel in L', 35.23907016688], ['2 bushels in pecks', 8],
   ]) it(`converts ${query} accurately`, () => close(evaluate(query)?.result, expected));
 
+  it('accepts the plural abbreviations people type', () => {
+    for (const [query, expected, symbol] of [
+      ['10 lbs in kg', 4.5359237, 'lb'], ['150lbs in kg', 68.0388555, 'lb'], ['10 kgs in lbs', 22.0462262185, 'kg'], ['8 ozs in g', 226.796185, 'oz'],
+      ['10 yds in m', 9.144, 'yd'], ['100 m in yds', 109.3613298338, 'm'], ['10 sq yds in m2', 8.3612736, 'yd²'], ['2 cu yds in m3', 1.529109715968, 'yd³'],
+      ['10 cms in in', 3.937007874, 'cm'], ['5 mms in in', .1968503937, 'mm'], ['1:30 min/100 yds in min/100 m', 1.6404199475, 'min/100 yd'],
+      ['90 secs in mins', 1.5, 's'], ['90 sec in min', 1.5, 's'], ['2 hrs in mins', 120, 'h'],
+    ]) {
+      const conversion = evaluate(query);
+      assert.equal(conversion?.from.symbol, symbol, query);
+      close(conversion.result, expected, 8);
+    }
+    // A plural is listed per symbol, never guessed: "ms" is milliseconds.
+    assert.equal(evaluate('1 ms in s')?.from.symbol, 'ms');
+    assert.equal(evaluate('1 ms to ft'), null);
+  });
+
+  it('reads yr, wk, and mo as durations unless the amount is money', () => {
+    for (const [query, expected, category] of [
+      ['10 yrs in days', 3650, 'time'], ['10 yr in days', 3650, 'time'], ['10 wks in days', 70, 'time'],
+      ['6 mos in wks', 365 / 14, 'time'], ['3 yr in mo', 36, 'time'], ['25 hr in yr', 25 / 8760, 'time'],
+      ['3 yrs in mos', 36, 'calendar duration'], ['2 yrs in months', 24, 'calendar duration'],
+      ['$25 hr in yr', 52000, 'pay rate'], ['$25 hour in year', 52000, 'pay rate'], ['25 dollars hr in yr', 52000, 'pay rate'],
+      ['50k yr in hr', 50000 / 2080, 'pay rate'], ['$50k yr hourly', 50000 / 2080, 'pay rate'], ['25 hr yearly', 52000, 'pay rate'],
+      ['60k yr', 60000, 'pay rate'], ['$4,000 mo in yr', 48000, 'pay rate'],
+      ['60000 a yr in hr', 60000 / 2080, 'pay rate'], ['60000 per yr in hr', 60000 / 2080, 'pay rate'], ['$60000 a yr hourly', 60000 / 2080, 'pay rate'], ['25 an hour in a yr', 52000, 'pay rate'],
+    ]) {
+      const conversion = evaluate(query);
+      assert.equal(conversion?.from.category, category, query);
+      close(conversion.result, expected, 8);
+    }
+    // A currency sign on something that is not pay changes nothing.
+    close(evaluate('$5 lbs in kg')?.result, 2.26796185);
+    assert.equal(evaluate('$5 lbs in kg')?.currency, undefined);
+  });
+
   it('answers salary questions with a 2,080-hour year', () => {
     for (const [query, expected] of [
       ['25 an hour in a year', 52000], ['$25 an hour is how much a year', 52000], ['25/hr to yearly', 52000],
